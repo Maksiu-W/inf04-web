@@ -1,121 +1,74 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { ksiazkiStartowe } from './ksiazki.js'
+
+const GATUNKI_KSIAZEK = [...new Set(ksiazkiStartowe.map(k => k.gatunek))]
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [ksiazki, setKsiazki] = useState(ksiazkiStartowe)
+  const [aktywnyGatunek, setAktywnyGatunek] = useState('wszystkie')
+
+  const widoczneKsiazki =
+    aktywnyGatunek === 'wszystkie'
+      ? ksiazki
+      : ksiazki.filter(k => k.gatunek === aktywnyGatunek)
+
+  function zmienPolubienie(id) {
+    setKsiazki(ksiazki.map(k => (k.id === id ? { ...k, ulubiona: !k.ulubiona } : k)))
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+    <div className="container mt-4">
+      <h1>Katalog biblioteki</h1>
+
+      <div className="d-flex flex-wrap gap-2 mb-3">
         <button
           type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          className={`btn btn-outline-primary${aktywnyGatunek === 'wszystkie' ? ' active' : ''}`}
+          onClick={() => setAktywnyGatunek('wszystkie')}
         >
-          Count is {count}
+          Wszystkie
         </button>
-      </section>
+        {GATUNKI_KSIAZEK.map(gatunek => (
+          <button
+            key={gatunek}
+            type="button"
+            className={`btn btn-outline-primary${aktywnyGatunek === gatunek ? ' active' : ''}`}
+            onClick={() => setAktywnyGatunek(gatunek)}
+          >
+            {gatunek}
+          </button>
+        ))}
+      </div>
 
-      <div className="ticks"></div>
+      <p className="text-body-secondary">
+        Wyświetlono {widoczneKsiazki.length} z {ksiazki.length} książek
+      </p>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <div className="row g-3">
+        {widoczneKsiazki.map(k => (
+          <div key={k.id} className="col-12 col-md-4">
+            <div className={`card h-100 ${k.dostepna ? 'border-success' : 'border-danger'}`}>
+              <div className="card-body">
+                <div className="d-flex justify-content-between align-items-start">
+                  <h3 className="card-title h5">{k.tytul}</h3>
+                  <button
+                    type="button"
+                    className="btn btn-link p-0 fs-4"
+                    onClick={() => zmienPolubienie(k.id)}
+                  >
+                    {k.ulubiona ? '★' : '☆'}
+                  </button>
+                </div>
+                <p className="text-body-secondary mb-1">{k.autor}</p>
+                <span className={`badge text-bg-${k.dostepna ? 'success' : 'danger'}`}>
+                  {k.dostepna ? 'Dostępna' : 'Wypożyczona'}
+                </span>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </div>
   )
 }
 
