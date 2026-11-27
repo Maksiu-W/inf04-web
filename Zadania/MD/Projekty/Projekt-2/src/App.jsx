@@ -1,121 +1,93 @@
 import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import './App.css'
+import { przepisyStartowe } from './przepisy.js'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [przepisy, setPrzepisy] = useState(przepisyStartowe)
+  const [rosnaco, setRosnaco] = useState(true)
+  const [nazwa, setNazwa] = useState('')
+  const [czas, setCzas] = useState('')
+  const [blednyCzas, setBlednyCzas] = useState('')
+
+  const posortowane = [...przepisy].sort((a, b) =>
+    rosnaco ? a.czas - b.czas : b.czas - a.czas
+  )
+
+  function handleSubmit(event) {
+    event.preventDefault()
+
+    if (!(Number(czas) > 0)) {
+      setBlednyCzas('Czas musi być liczbą dodatnią.')
+      return
+    }
+
+    setBlednyCzas('')
+    const noweId = Math.max(...przepisy.map(p => p.id)) + 1
+    setPrzepisy([
+      ...przepisy,
+      { id: noweId, nazwa, kategoria: 'inne', czas: Number(czas) },
+    ])
+    setNazwa('')
+    setCzas('')
+  }
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.jsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <div className="container mt-4">
+      <h1>Książka kucharska</h1>
 
-      <div className="ticks"></div>
+      <button
+        type="button"
+        className="btn btn-outline-primary mb-3"
+        onClick={() => setRosnaco(!rosnaco)}
+      >
+        Czas: {rosnaco ? 'rosnąco ▲' : 'malejąco ▼'}
+      </button>
 
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
+      <div className="row g-3 mb-4">
+        {posortowane.map(p => (
+          <div key={p.id} className="col-12 col-md-4">
+            <div className="card h-100">
+              <div className="card-body">
+                <h3 className="card-title h5">{p.nazwa}</h3>
+                <span className="badge text-bg-secondary mb-2">{p.kategoria}</span>
+                <p className="text-body-secondary mb-0">
+                  Czas przygotowania: {p.czas} min
+                </p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <h2 className="h4">Dodaj przepis:</h2>
+      <form onSubmit={handleSubmit} className="mb-5">
+        <div className="mb-3">
+          <label htmlFor="nazwa" className="form-label">Nazwa:</label>
+          <input
+            id="nazwa"
+            type="text"
+            className="form-control"
+            value={nazwa}
+            onChange={event => setNazwa(event.target.value)}
+          />
+        </div>
+
+        <div className="mb-3">
+          <label htmlFor="czas" className="form-label">Czas przygotowania (min):</label>
+          <input
+            id="czas"
+            type="number"
+            className={`form-control${blednyCzas ? ' is-invalid' : ''}`}
+            value={czas}
+            onChange={event => setCzas(event.target.value)}
+          />
+          {blednyCzas && (
+            <div className="invalid-feedback d-block">{blednyCzas}</div>
+          )}
+        </div>
+
+        <button type="submit" className="btn btn-primary">handleSubmit</button>
+      </form>
+    </div>
   )
 }
 
